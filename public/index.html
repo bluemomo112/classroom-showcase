@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>班级作品陈列室</title>
+<style>
+  :root {
+    --primary: #FF6B6B;
+    --primary-light: #FFE0E0;
+    --secondary: #4ECDC4;
+    --secondary-light: #E0F7F5;
+    --accent: #FFE66D;
+    --accent-light: #FFF9E0;
+    --bg: #FFF8F5;
+    --card-bg: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --border: #E8E8E8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-hover: 0 4px 20px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-xl: 1.5rem;
+    --font-lg: 1.15rem;
+    --font-md: 0.95rem;
+    --font-sm: 0.8rem;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ===== 顶部导航 ===== */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(255,107,107,0.25);
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 8px;
+    color: #fff; font-size: var(--font-lg); font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .header-logo .icon { font-size: 1.4em; }
+  .header-actions { display: flex; gap: 8px; }
+  .header-btn {
+    background: rgba(255,255,255,0.25); border: none; color: #fff;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-size: 1.1rem; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .header-btn:active { background: rgba(255,255,255,0.4); }
+
+  /* ===== Tab 导航 ===== */
+  .tab-nav {
+    display: flex; background: #fff; 
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 60px; z-index: 99;
+  }
+  .tab-btn {
+    flex: 1; padding: 14px 0; border: none; background: none;
+    font-size: var(--font-md); font-weight: 600; color: var(--text-light);
+    cursor: pointer; position: relative; transition: color 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn.active { color: var(--primary); }
+  .tab-btn.active::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 32px; height: 3px; background: var(--primary); border-radius: 2px;
+  }
+  .tab-badge {
+    background: var(--primary); color: #fff; font-size: 0.7rem;
+    padding: 2px 8px; border-radius: 10px; font-weight: 600;
+  }
+
+  /* ===== 主内容区 ===== */
+  .tab-content { display: none; padding: 16px; padding-bottom: 80px; }
+  .tab-content.active { display: block; }
+
+  /* ===== 作品墙 ===== */
+  .filter-bar {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    overflow-x: auto; padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: var(--font-sm); font-weight: 500; color: var(--text);
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .filter-chip.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+
+  .works-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .work-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow);
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeInUp 0.3s ease;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .work-card:active { transform: scale(0.97); }
+  .work-card-thumb {
+    width: 100%; aspect-ratio: 1; object-fit: cover;
+    background: linear-gradient(135deg, #f0f0f0, #e8e8e8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .work-card-thumb .type-icon {
+    font-size: 3rem; opacity: 0.5;
+  }
+  .work-card-body { padding: 10px; }
+  .work-card-name {
+    font-size: var(--font-sm); font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .work-card-meta {
+    font-size: 0.7rem; color: var(--text-light);
+    display: flex; justify-content: space-between; margin-top: 4px;
+  }
+  .work-type-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 8px;
+    font-size: 0.65rem; font-weight: 600;
+  }
+  .tag-photo { background: #FFE0E0; color: #E74C3C; }
+  .tag-audio { background: #E0F0FF; color: #3498DB; }
+  .tag-file { background: #E0F7E0; color: #27AE60; }
+
+  /* ===== 上传页 ===== */
+  .upload-section { margin-bottom: 24px; }
+  .section-title {
+    font-size: var(--font-lg); font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; width: 4px; height: 20px; background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .input-group { margin-bottom: 16px; }
+  .input-label {
+    display: block; font-size: var(--font-sm); font-weight: 600;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .input-label .required { color: var(--primary); margin-left: 2px; }
+  .input-field {
+    width: 100%; padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: var(--radius-sm); font-size: var(--font-md);
+    background: #fff; transition: border-color 0.2s; outline: none;
+    font-family: inherit;
+  }
+  .input-field:focus { border-color: var(--primary); }
+  select.input-field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23636E72' fill='none' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+
+  /* 上传方式选择 */
+  .upload-methods {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .upload-method {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 20px 12px; border: 2px dashed var(--border); border-radius: var(--radius);
+    background: #fff; cursor: pointer; transition: all 0.2s;
+  }
+  .upload-method:active, .upload-method.active {
+    border-color: var(--primary); background: var(--primary-light);
+  }
+  .upload-method .method-icon {
+    font-size: 2.2rem; width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .method-camera .method-icon { background: #FFE0E0; }
+  .method-audio .method-icon { background: #E0F0FF; }
+  .method-file .method-icon { background: #E0F7E0; }
+  .upload-method .method-label {
+    font-size: var(--font-sm); font-weight: 600; color: var(--text);
+  }
+
+  /* 预览区 */
+  .preview-area {
+    display: none; margin-bottom: 16px; position: relative;
+    border-radius: var(--radius); overflow: hidden;
+    background: #f5f5f5; border: 2px solid var(--border);
+  }
+  .preview-area.show { display: block; }
+  .preview-area img, .preview-area video {
+    width: 100%; max-height: 300px; object-fit: contain; display: block;
+  }
+  .preview-area audio {
+    width: 100%; margin: 16px 0;
+  }
+  .preview-file-info {
+    padding: 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .preview-file-info .file-icon { font-size: 2.5rem; }
+  .preview-file-info .file-name {
+    font-size: var(--font-sm); font-weight: 500; word-break: break-all;
+  }
+  .preview-remove {
+    position: absolute; top: 8px; right: 8px; width: 32px; height: 32px;
+    border-radius: 50%; background: rgba(0,0,0,0.6); border: none; color: #fff;
+    font-size: 1.2rem; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+  }
+
+  /* 拍照区 */
+  .camera-container {
+    display: none; position: relative; border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 16px; background: #000;
+  }
+  .camera-container.show { display: block; }
+  .camera-container video {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;
+  }
+  .camera-container canvas { display: none; }
+  .camera-controls {
+    position: absolute; bottom: 16px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 16px;
+  }
+  .camera-btn {
+    width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff;
+    background: rgba(255,255,255,0.2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; color: #fff; font-size: 1.5rem;
+    transition: transform 0.15s;
+  }
+  .camera-btn:active { transform: scale(0.9); }
+  .camera-btn.capture { width: 64px; height: 64px; background: #fff; }
+
+  /* 录音区 */
+  .recorder-container {
+    display: none; padding: 24px; border-radius: var(--radius);
+    background: #fff; border: 2px solid var(--border); margin-bottom: 16px;
+    text-align: center;
+  }
+  .recorder-container.show { display: block; }
+  .recorder-visual {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    height: 60px; margin-bottom: 16px;
+  }
+  .recorder-bar {
+    width: 4px; background: var(--border); border-radius: 2px;
+    transition: height 0.1s, background 0.1s;
+  }
+  .recorder-container.recording .recorder-bar { background: var(--primary); }
+  .recorder-timer {
+    font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 16px;
+  }
+  .recorder-btn {
+    width: 64px; height: 64px; border-radius: 50%; border: none;
+    background: var(--primary); color: #fff; font-size: 1.5rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .recorder-btn:active { transform: scale(0.9); }
+  .recorder-container.recording .recorder-btn {
+    background: #E74C3C; animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.4); }
+    50% { box-shadow: 0 0 0 16px rgba(231,76,60,0); }
+  }
+  .recorder-hint {
+    font-size: var(--font-sm); color: var(--text-light); margin-top: 8px;
+  }
+
+  /* 提交按钮 */
+  .submit-btn {
+    width: 100%; padding: 16px; border: none; border-radius: var(--radius);
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    color: #fff; font-size: var(--font-lg); font-weight: 700;
+    cursor: pointer; transition: transform 0.15s, opacity 0.2s;
+    letter-spacing: 1px;
+  }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ===== 弹窗 ===== */
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 200;
+    align-items: center; justify-content: center; padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius); width: 100%; max-width: 480px;
+    max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: var(--font-lg); font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: #f0f0f0; font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 20px; }
+  .modal-body img { width: 100%; border-radius: var(--radius-sm); }
+  .modal-body audio { width: 100%; margin: 12px 0; }
+  .detail-meta { margin-top: 12px; }
+  .detail-meta p { font-size: var(--font-sm); color: var(--text-light); margin-bottom: 4px; }
+  .detail-meta .detail-name { font-size: var(--font-lg); font-weight: 700; color: var(--text); }
+
+  /* ===== 二维码弹窗 ===== */
+  .qr-container { text-align: center; }
+  .qr-container img { width: 200px; height: 200px; margin: 16px 0; }
+  .qr-container .qr-url {
+    font-size: var(--font-sm); color: var(--text-light);
+    word-break: break-all; margin-bottom: 12px;
+  }
+  .qr-container .qr-tip {
+    font-size: var(--font-sm); color: var(--primary); font-weight: 600;
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #2D3436; color: #fff; padding: 12px 24px; border-radius: 24px;
+    font-size: var(--font-sm); font-weight: 600; z-index: 300;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .toast.success { background: #27AE60; }
+
+  /* ===== 空状态 ===== */
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-light);
+  }
+  .empty-state .empty-icon { font-size: 4rem; margin-bottom: 16px; opacity: 0.6; }
+  .empty-state .empty-text { font-size: var(--font-md); margin-bottom: 8px; }
+  .empty-state .empty-hint { font-size: var(--font-sm); opacity: 0.7; }
+
+  /* ===== 加载 ===== */
+  .loading { text-align: center; padding: 40px; }
+  .loading-spinner {
+    width: 36px; height: 36px; border: 3px solid var(--border);
+    border-top-color: var(--primary); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 响应式 ===== */
+  @media (min-width: 768px) {
+    .works-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .tab-content { max-width: 800px; margin: 0 auto; }
+    .upload-methods { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* 隐藏文件输入 */
+  #fileInput { display: none; }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="header">
+  <div class="header-logo">
+    <span class="icon">🎨</span> 班级作品陈列室
+  </div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="showQRModal()" title="扫码进入">📱</button>
+  </div>
+</div>
+
+<!-- Tab 导航 -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('gallery')" id="tab-gallery">
+    🖼️ 作品墙
+  </button>
+  <button class="tab-btn" onclick="switchTab('upload')" id="tab-upload">
+    ✏️ 我要上传
+  </button>
+</div>
+
+<!-- 作品墙 -->
+<div class="tab-content active" id="content-gallery">
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-chip active" onclick="filterWorks('all')">全部</button>
+  </div>
+  <div class="works-grid" id="worksGrid">
+    <div class="loading"><div class="loading-spinner"></div><p>加载作品中...</p></div>
+  </div>
+</div>
+
+<!-- 上传页 -->
+<div class="tab-content" id="content-upload">
+  <div class="upload-section">
+    <div class="section-title">📝 你的信息</div>
+    <div class="input-group">
+      <label class="input-label">你的名字 <span class="required">*</span></label>
+      <input type="text" class="input-field" id="studentName" placeholder="请输入你的名字" maxlength="20">
+    </div>
+    <div class="input-group">
+      <label class="input-label">班级 <span class="required">*</span></label>
+      <select class="input-field" id="studentClass">
+        <option value="">请选择班级</option>
+        <option value="1班">1班</option><option value="2班">2班</option>
+        <option value="3班">3班</option><option value="4班">4班</option>
+        <option value="5班">5班</option><option value="6班">6班</option>
+        <option value="7班">7班</option><option value="8班">8班</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="upload-section">
+    <div class="section-title">📤 选择上传方式</div>
+    <div class="upload-methods">
+      <div class="upload-method method-camera" onclick="startCamera()">
+        <div class="method-icon">📷</div>
+        <div class="method-label">拍照</div>
+      </div>
+      <div class="upload-method method-audio" onclick="startRecorder()">
+        <div class="method-icon">🎤</div>
+        <div class="method-label">录音</div>
+      </div>
+      <div class="upload-method method-file" onclick="document.getElementById('fileInput').click()">
+        <div class="method-icon">📁</div>
+        <div class="method-label">上传文件</div>
+      </div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.txt" onchange="handleFileSelect(event)">
+  </div>
+
+  <!-- 拍照区 -->
+  <div class="camera-container" id="cameraContainer">
+    <video id="cameraVideo" autoplay playsinline></video>
+    <canvas id="cameraCanvas"></canvas>
+    <div class="camera-controls">
+      <button class="camera-btn" onclick="stopCamera()">✕</button>
+      <button class="camera-btn capture" onclick="capturePhoto()"></button>
+      <button class="camera-btn" onclick="switchCamera()">🔄</button>
+    </div>
+  </div>
+
+  <!-- 录音区 -->
+  <div class="recorder-container" id="recorderContainer">
+    <div class="recorder-visual" id="recorderVisual"></div>
+    <div class="recorder-timer" id="recorderTimer">00:00</div>
+    <button class="recorder-btn" id="recorderBtn" onclick="toggleRecording()">🎤</button>
+    <p class="recorder-hint" id="recorderHint">点击开始录音</p>
+  </div>
+
+  <!-- 预览区 -->
+  <div class="preview-area" id="previewArea">
+    <button class="preview-remove" onclick="clearPreview()">✕</button>
+    <div id="previewContent"></div>
+  </div>
+
+  <!-- 作品描述 -->
+  <div class="upload-section">
+    <div class="input-group">
+      <label class="input-label">作品说明（选填）</label>
+      <textarea class="input-field" id="workDescription" placeholder="简单介绍一下你的作品吧~" rows="2" maxlength="200" style="resize: vertical;"></textarea>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitWork()">🚀 提交作品</button>
+  <p style="text-align:center; margin-top:12px; font-size:0.75rem; color:var(--text-light);">
+    💡 提示：上传的作品将公开展示在作品墙上，请勿上传包含个人隐私的内容
+  </p>
+</div>
+
+<!-- 作品详情弹窗 -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">作品详情</span>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+  </div>
+</div>
+
+<!-- 二维码弹窗 -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📱 扫码进入陈列室</span>
+      <button class="modal-close" onclick="closeQRModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="qr-container" id="qrContent">
+        <div class="loading"><div class="loading-spinner"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 全局状态 ==========
+let currentFile = null;
+let currentWorkType = null;
+let mediaStream = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingTimer = null;
+let recordingSeconds = 0;
+let facingMode = 'environment';
+
+// ========== Tab 切换 ==========
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('content-' + tab).classList.add('active');
+  if (tab === 'gallery') loadWorks();
+}
+
+// ========== Toast ==========
+function showToast(msg, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  setTimeout(() => { toast.className = 'toast'; }, 2500);
+}
+
+// ========== 加载作品 ==========
+async function loadWorks() {
+  const grid = document.getElementById('worksGrid');
+  grid.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>加载作品中...</p></div>';
+  
+  try {
+    const activeFilter = document.querySelector('.filter-chip.active');
+    const className = activeFilter ? activeFilter.dataset.class : 'all';
+    const params = new URLSearchParams();
+    if (className && className !== 'all') params.set('class_name', className);
+    
+    const res = await fetch('/api/works?' + params.toString());
+    const works = await res.json();
+    
+    if (works.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1/-1;">
+          <div class="empty-icon">🎨</div>
+          <div class="empty-text">还没有作品哦</div>
+          <div class="empty-hint">快去「我要上传」分享你的作品吧！</div>
+        </div>`;
+      return;
+    }
+    
+    grid.innerHTML = works.map((w, i) => `
+      <div class="work-card" onclick="showDetail('${w.id}')" style="animation-delay:${i * 0.05}s">
+        <div class="work-card-thumb">${getThumbHTML(w)}</div>
+        <div class="work-card-body">
+          <div class="work-card-name">${escapeHtml(w.student_name)}</div>
+          <div class="work-card-meta">
+            <span class="work-type-tag ${getTypeTagClass(w.work_type)}">${getTypeLabel(w.work_type)}</span>
+            <span>${escapeHtml(w.class_name)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-icon">😢</div><div class="empty-text">加载失败</div><div class="empty-hint">请检查网络后重试</div></div>';
+  }
+}
+
+function getThumbHTML(work) {
+  if (work.work_type === 'photo') {
+    return `<img src="${work.file_url}" alt="${escapeHtml(work.original_filename)}" style="width:100%;height:100%;object-fit:cover;">`;
+  } else if (work.work_type === 'audio') {
+    return '<span class="type-icon">🎵</span>';
+  } else {
+    return '<span class="type-icon">📄</span>';
+  }
+}
+
+function getTypeLabel(type) {
+  return { photo: '照片', audio: '录音', file: '文件' }[type] || '文件';
+}
+
+function getTypeTagClass(type) {
+  return { photo: 'tag-photo', audio: 'tag-audio', file: 'tag-file' }[type] || 'tag-file';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ========== 筛选 ==========
+async function loadClassFilters() {
+  try {
+    const res = await fetch('/api/classes');
+    const classes = await res.json();
+    const filterBar = document.getElementById('filterBar');
+    let html = '<button class="filter-chip active" data-class="all" onclick="filterWorks(\'all\')">全部</button>';
+    classes.forEach(c => {
+      html += `<button class="filter-chip" data-class="${escapeHtml(c)}" onclick="filterWorks('${escapeHtml(c)}')">${escapeHtml(c)}</button>`;
+    });
+    filterBar.innerHTML = html;
+  } catch (err) {}
+}
+
+function filterWorks(className) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.filter-chip[data-class="${className}"]`)?.classList.add('active');
+  loadWorks();
+}
+
+// ========== 作品详情 ==========
+async function showDetail(id) {
+  const modal = document.getElementById('detailModal');
+  const content = document.getElementById('detailContent');
+  modal.classList.add('show');
+  content.innerHTML = '<div class="loading"><div class="loading-spinner"></div></div>';
+  
+  try {
+    const res = await fetch('/api/works/' + id);
+    const work = await res.json();
+    
+    let mediaHtml = '';
+    if (work.work_type === 'photo') {
+      mediaHtml = `<img src="${work.file_url}" alt="${escapeHtml(work.original_filename)}">`;
+    } else if (work.work_type === 'audio') {
+      mediaHtml = `<audio controls src="${work.file_url}" style="width:100%;"></audio>`;
+    } else {
+      const icon = work.mime_type.includes('pdf') ? '📕' : 
+                   work.mime_type.includes('word') || work.mime_type.includes('document') ? '📝' :
+                   work.mime_type.includes('presentation') || work.mime_type.includes('powerpoint') ? '📊' : '📄';
+      mediaHtml = `
+        <div style="text-align:center;padding:24px;">
+          <div style="font-size:4rem;margin-bottom:12px;">${icon}</div>
+          <p style="font-weight:600;margin-bottom:8px;">${escapeHtml(work.original_filename)}</p>
+          <a href="${work.file_url}" download="${escapeHtml(work.original_filename)}" 
+             style="display:inline-block;padding:10px 24px;background:var(--primary);color:#fff;border-radius:20px;text-decoration:none;font-weight:600;">
+            📥 下载文件
+          </a>
+        </div>`;
+    }
+    
+    content.innerHTML = `
+      ${mediaHtml}
+      <div class="detail-meta">
+        <p class="detail-name">👤 ${escapeHtml(work.student_name)}</p>
+        <p>📚 ${escapeHtml(work.class_name)}</p>
+        <p>📅 ${work.created_at}</p>
+        ${work.description ? `<p style="margin-top:8px;color:var(--text);">💬 ${escapeHtml(work.description)}</p>` : ''}
+      </div>`;
+  } catch (err) {
+    content.innerHTML = '<p style="text-align:center;color:var(--text-light);">加载失败</p>';
+  }
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('show');
+  // 暂停音频
+  const audio = document.querySelector('#detailContent audio');
+  if (audio) audio.pause();
+}
+
+// ========== 二维码 ==========
+async function showQRModal() {
+  const modal = document.getElementById('qrModal');
+  modal.classList.add('show');
+  
+  try {
+    const siteRes = await fetch('/api/site-url');
+    const { url } = await siteRes.json();
+    const qrRes = await fetch('/api/qrcode?url=' + encodeURIComponent(url));
+    const { qrcode } = await qrRes.json();
+    
+    document.getElementById('qrContent').innerHTML = `
+      <img src="${qrcode}" alt="QR Code">
+      <p class="qr-url">${url}</p>
+      <p class="qr-tip">👆 用手机扫码即可进入陈列室</p>
+      <p style="font-size:0.75rem;color:var(--text-light);margin-top:8px;">💡 可将二维码截图打印张贴在教室</p>`;
+  } catch (err) {
+    document.getElementById('qrContent').innerHTML = '<p style="color:var(--text-light);">生成二维码失败，请刷新重试</p>';
+  }
+}
+
+function closeQRModal() {
+  document.getElementById('qrModal').classList.remove('show');
+}
+
+// ========== 拍照 ==========
+async function startCamera() {
+  if (currentFile) { clearPreview(); }
+  stopRecorder();
+  
+  const container = document.getElementById('cameraContainer');
+  container.classList.add('show');
+  
+  try {
+    if (mediaStream) { stopMediaStream(); }
+    mediaStream = await navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false 
+    });
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = mediaStream;
+  } catch (err) {
+    container.classList.remove('show');
+    showToast('无法访问摄像头，请检查权限设置');
+  }
+}
+
+function stopCamera() {
+  document.getElementById('cameraContainer').classList.remove('show');
+  stopMediaStream();
+}
+
+function switchCamera() {
+  facingMode = facingMode === 'environment' ? 'user' : 'environment';
+  stopMediaStream();
+  startCamera();
+}
+
+function capturePhoto() {
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('cameraCanvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  
+  canvas.toBlob(blob => {
+    currentFile = new File([blob], 'photo_' + Date.now() + '.jpg', { type: 'image/jpeg' });
+    currentWorkType = 'photo';
+    showPreview(currentFile, 'photo');
+    stopCamera();
+  }, 'image/jpeg', 0.9);
+}
+
+// ========== 录音 ==========
+function initRecorderVisual() {
+  const visual = document.getElementById('recorderVisual');
+  visual.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'recorder-bar';
+    bar.style.height = (8 + Math.random() * 8) + 'px';
+    visual.appendChild(bar);
+  }
+}
+
+async function startRecorder() {
+  if (currentFile) { clearPreview(); }
+  stopCamera();
+  
+  const container = document.getElementById('recorderContainer');
+  container.classList.add('show');
+  initRecorderVisual();
+  
+  try {
+    if (mediaStream) { stopMediaStream(); }
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    container.classList.remove('show');
+    showToast('无法访问麦克风，请检查权限设置');
+  }
+}
+
+function toggleRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  if (!mediaStream) return;
+  
+  audioChunks = [];
+  mediaRecorder = new MediaRecorder(mediaStream, { mimeType: MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4' });
+  
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+    const ext = mediaRecorder.mimeType.includes('webm') ? 'webm' : 'm4a';
+    currentFile = new File([blob], 'recording_' + Date.now() + '.' + ext, { type: mediaRecorder.mimeType });
+    currentWorkType = 'audio';
+    showPreview(currentFile, 'audio');
+  };
+  
+  mediaRecorder.start();
+  recordingSeconds = 0;
+  updateRecorderTimer();
+  recordingTimer = setInterval(updateRecorderTimer, 1000);
+  
+  document.getElementById('recorderContainer').classList.add('recording');
+  document.getElementById('recorderBtn').textContent = '⏹';
+  document.getElementById('recorderHint').textContent = '录音中...点击停止';
+  
+  // 动画柱状图
+  animateRecorderBars();
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+  }
+  clearInterval(recordingTimer);
+  document.getElementById('recorderContainer').classList.remove('recording');
+  document.getElementById('recorderBtn').textContent = '🎤';
+  document.getElementById('recorderHint').textContent = '录音完成！点击可重新录制';
+  // 重置柱状图
+  document.querySelectorAll('.recorder-bar').forEach(b => b.style.height = '8px');
+}
+
+function updateRecorderTimer() {
+  recordingSeconds++;
+  const mins = Math.floor(recordingSeconds / 60).toString().padStart(2, '0');
+  const secs = (recordingSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('recorderTimer').textContent = mins + ':' + secs;
+}
+
+function animateRecorderBars() {
+  const bars = document.querySelectorAll('.recorder-bar');
+  if (!document.getElementById('recorderContainer').classList.contains('recording')) return;
+  bars.forEach(b => {
+    b.style.height = (12 + Math.random() * 40) + 'px';
+  });
+  setTimeout(animateRecorderBars, 150);
+}
+
+function stopRecorder() {
+  stopRecording();
+  document.getElementById('recorderContainer').classList.remove('show');
+  stopMediaStream();
+}
+
+// ========== 文件选择 ==========
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  stopCamera();
+  stopRecorder();
+  
+  currentFile = file;
+  if (file.type.startsWith('image/')) {
+    currentWorkType = 'photo';
+  } else if (file.type.startsWith('audio/')) {
+    currentWorkType = 'audio';
+  } else {
+    currentWorkType = 'file';
+  }
+  
+  showPreview(file, currentWorkType);
+  event.target.value = '';
+}
+
+function showPreview(file, type) {
+  const area = document.getElementById('previewArea');
+  const content = document.getElementById('previewContent');
+  area.classList.add('show');
+  
+  if (type === 'photo') {
+    const url = URL.createObjectURL(file);
+    content.innerHTML = `<img src="${url}" alt="预览">`;
+  } else if (type === 'audio') {
+    const url = URL.createObjectURL(file);
+    content.innerHTML = `<audio controls src="${url}"></audio>`;
+  } else {
+    const icon = file.name.endsWith('.pdf') ? '📕' : 
+                 file.name.endsWith('.doc') || file.name.endsWith('.docx') ? '📝' :
+                 file.name.endsWith('.ppt') || file.name.endsWith('.pptx') ? '📊' : '📄';
+    content.innerHTML = `
+      <div class="preview-file-info">
+        <span class="file-icon">${icon}</span>
+        <span class="file-name">${escapeHtml(file.name)}<br><small style="color:var(--text-light);">${(file.size / 1024).toFixed(1)} KB</small></span>
+      </div>`;
+  }
+}
+
+function clearPreview() {
+  document.getElementById('previewArea').classList.remove('show');
+  document.getElementById('previewContent').innerHTML = '';
+  currentFile = null;
+  currentWorkType = null;
+  stopCamera();
+  stopRecorder();
+}
+
+// ========== 提交作品 ==========
+async function submitWork() {
+  const name = document.getElementById('studentName').value.trim();
+  const className = document.getElementById('studentClass').value;
+  const description = document.getElementById('workDescription').value.trim();
+  
+  if (!name) { showToast('请填写你的名字'); return; }
+  if (!className) { showToast('请选择班级'); return; }
+  if (!currentFile) { showToast('请先选择上传方式并准备作品'); return; }
+  
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 上传中...';
+  
+  try {
+    const formData = new FormData();
+    formData.append('file', currentFile);
+    formData.append('student_name', name);
+    formData.append('class_name', className);
+    formData.append('work_type', currentWorkType);
+    formData.append('description', description);
+    
+    const res = await fetch('/api/works', { method: 'POST', body: formData });
+    const data = await res.json();
+    
+    if (data.success) {
+      showToast('🎉 作品上传成功！', 'success');
+      // 清空表单
+      document.getElementById('workDescription').value = '';
+      clearPreview();
+      // 切换到作品墙
+      switchTab('gallery');
+      loadClassFilters();
+    } else {
+      showToast(data.error || '上传失败');
+    }
+  } catch (err) {
+    showToast('上传失败，请检查网络');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = '🚀 提交作品';
+}
+
+// ========== 工具函数 ==========
+function stopMediaStream() {
+  if (mediaStream) {
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+  }
+}
+
+// ========== 点击弹窗遮罩关闭 ==========
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetailModal();
+});
+document.getElementById('qrModal').addEventListener('click', function(e) {
+  if (e.target === this) closeQRModal();
+});
+
+// ========== 初始化 ==========
+loadWorks();
+loadClassFilters();
+</script>
+</body>
+</html>

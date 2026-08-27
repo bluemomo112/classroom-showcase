@@ -1,0 +1,17 @@
+{
+  "name": "classroom-showcase",
+  "version": "1.0.0",
+  "description": "班级作品陈列室 - 学生扫码上传作品，公开展示",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.3",
+    "uuid": "^9.0.0"
+  }
+}
