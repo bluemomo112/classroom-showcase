@@ -3,5 +3,6 @@ uploads/*
 !uploads/.gitkeep
 data/*
 !data/.gitkeep
+!data/works.json
 *.log
 .DS_Store
